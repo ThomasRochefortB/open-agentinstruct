@@ -17,7 +17,7 @@
   {
     "name": "Style Transfer Generator",
     "system_prompt": "You are an AI assistant that transforms text to match a specified writing style.",
-    "user_prompt_template": "Rewrite the following text in a {style} style. Ensure that the content remains the same but the writing style reflects the specified tone.\n\nText:\n{text}"
+    "user_prompt_template": "Rewrite the following text in a a distinct style suitable for the passage style. Ensure that the content remains the same but the writing style reflects the specified tone.\n\nText:\n{text}"
   },
   {
     "name": "Summarization Generator",
@@ -32,7 +32,7 @@
   {
     "name": "Tone Adjustment Generator",
     "system_prompt": "You are an AI assistant that adjusts the tone of text to match a specified mood or emotion.",
-    "user_prompt_template": "Adjust the tone of the following text to be {tone}. Ensure that the content remains the same but the emotional tone reflects the specified mood.\n\nText:\n{text}"
+    "user_prompt_template": "Adjust the tone of the following text to be a clearly different tone. Ensure that the content remains the same but the emotional tone reflects the specified mood.\n\nText:\n{text}"
   },
   {
     "name": "Clarification Generator",
@@ -47,7 +47,7 @@
   {
     "name": "Translation Generator",
     "system_prompt": "You are an AI assistant that translates text from one language to another.",
-    "user_prompt_template": "Translate the following text from {source_language} to {target_language}.\n\nText:\n{text}"
+    "user_prompt_template": "Translate the following text from the source language to a different target language of your choice.\n\nText:\n{text}"
   },
   {
     "name": "Code Simplification Generator",
@@ -82,7 +82,7 @@
   {
     "name": "Reading Level Adjustment Generator",
     "system_prompt": "You are an AI assistant that adjusts the reading level of text.",
-    "user_prompt_template": "Rewrite the following text to match a {grade_level} reading level, ensuring it's appropriate for that audience.\n\nText:\n{text}"
+    "user_prompt_template": "Rewrite the following text to match a a typical eighth-grade reading level reading level, ensuring it's appropriate for that audience.\n\nText:\n{text}"
   },
   {
     "name": "Gender-Neutral Language Generator",

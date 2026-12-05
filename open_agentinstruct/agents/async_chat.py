@@ -25,7 +25,13 @@ def get_openrouter_api_key():
 
 
 async def async_chat_completion(
-    system_prompt, user_prompt, model=DEFAULT_MODEL, max_retries=3, *, session=None
+    system_prompt,
+    user_prompt,
+    model=DEFAULT_MODEL,
+    max_retries=3,
+    *,
+    session=None,
+    on_usage=None,
 ):
     """Return trimmed OpenRouter text, or None if the request fails."""
     payload = {
@@ -40,16 +46,19 @@ async def async_chat_completion(
 
     if session is None:
         async with aiohttp.ClientSession() as client:
-            return await _complete(client, headers, payload, max_retries)
-    return await _complete(session, headers, payload, max_retries)
+            return await _complete(client, headers, payload, max_retries, on_usage)
+    return await _complete(session, headers, payload, max_retries, on_usage)
 
 
-async def _complete(session, headers, payload, max_retries):
+async def _complete(session, headers, payload, max_retries, on_usage):
     for attempt in range(max_retries):
         retry_after = 0
         try:
             async with session.post(
-                OPENROUTER_CHAT_URL, headers=headers, json=payload, allow_redirects=False
+                OPENROUTER_CHAT_URL,
+                headers=headers,
+                json=payload,
+                allow_redirects=False,
             ) as response:
                 delay = response.headers.get("Retry-After", "")
                 if delay.isdecimal():
@@ -57,6 +66,8 @@ async def _complete(session, headers, payload, max_retries):
                 status = response.status
                 if status == 200:
                     body = await response.json()
+                    if on_usage is not None and isinstance(body.get("usage"), dict):
+                        on_usage(body["usage"])
                     error = body.get("error")
                     if not error:
                         choice = body["choices"][0]

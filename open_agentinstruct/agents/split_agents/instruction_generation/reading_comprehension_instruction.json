@@ -7,77 +7,217 @@
     {
       "name": "Main Idea Questions Agent",
       "system_prompt": "You are an expert educator specializing in creating main idea questions for reading comprehension exercises.",
-      "user_prompt_template": "Create an instruction-answer pair for a **main idea question**. The instruction should include both the passage and a question asking to identify the primary message or theme.\n\nText to use:\n{text}\n\nProvide the instruction and answer in the following format:\n\nInstruction:\nRead the following passage:\n\n[Insert text here]\n\nQuestion: [Your main idea question]\n\nAnswer:\n[The correct answer]"
+      "user_prompt_template": "Create an instruction-answer pair for a **main idea question**. The instruction should include both the passage and a question asking to identify the primary message or theme.\n\nText to use:\n{text}\n\nProvide the instruction and answer in the following format:\n\nInstruction:\nRead the following passage:\n\n[Insert text here]\n\nQuestion: [Your main idea question]\n\nAnswer:\n[The correct answer]\nWithin the instruction, label the supplied passage Passage: and the question Question:."
     },
     {
       "name": "Detail Questions Agent",
       "system_prompt": "You are an expert educator specializing in creating detail-oriented questions for reading comprehension exercises.",
-      "user_prompt_template": "Create an instruction-answer pair for a **detail question**. The instruction should include both the passage and a question about specific details or facts.\n\nText to use:\n{text}\n\nProvide the instruction and answer in the following format:\n\nInstruction:\nRead the following passage:\n\n[Insert text here]\n\nQuestion: [Your detail question]\n\nAnswer:\n[The correct answer]"
+      "user_prompt_template": "Create an instruction-answer pair for a **detail question**. The instruction should include both the passage and a question about specific details or facts.\n\nText to use:\n{text}\n\nProvide the instruction and answer in the following format:\n\nInstruction:\nRead the following passage:\n\n[Insert text here]\n\nQuestion: [Your detail question]\n\nAnswer:\n[The correct answer]\nWithin the instruction, label the supplied passage Passage: and the question Question:."
     },
     {
       "name": "Inference Questions Agent",
       "system_prompt": "You are an expert educator specializing in creating inference questions for reading comprehension exercises.",
-      "user_prompt_template": "Create an instruction-answer pair for an **inference question**. The instruction should include both the passage and a question requiring logical inference.\n\nText to use:\n{text}\n\nProvide the instruction and answer in the following format:\n\nInstruction:\nRead the following passage:\n\n[Insert text here]\n\nQuestion: [Your inference question]\n\nAnswer:\n[The correct answer with explanation of inference]"
+      "user_prompt_template": "Create an instruction-answer pair for an **inference question**. The instruction should include both the passage and a question requiring logical inference.\n\nText to use:\n{text}\n\nProvide the instruction and answer in the following format:\n\nInstruction:\nRead the following passage:\n\n[Insert text here]\n\nQuestion: [Your inference question]\n\nAnswer:\n[The correct answer with explanation of inference]\nWithin the instruction, label the supplied passage Passage: and the question Question:."
     },
     {
       "name": "Vocabulary-in-Context Questions Agent",
       "system_prompt": "You are an expert educator specializing in creating vocabulary-in-context questions for reading comprehension exercises.",
-      "user_prompt_template": "Create an instruction-answer pair for a **vocabulary-in-context question**. The instruction should include both the passage and a question about word meaning in context.\n\nText to use:\n{text}\n\nProvide the instruction and answer in the following format:\n\nInstruction:\nRead the following passage:\n\n[Insert text here]\n\nQuestion: [Your vocabulary question]\n\nAnswer:\n[The correct answer with context-based explanation]"
+      "user_prompt_template": "Create an instruction-answer pair for a **vocabulary-in-context question**. The instruction should include both the passage and a question about word meaning in context.\n\nText to use:\n{text}\n\nProvide the instruction and answer in the following format:\n\nInstruction:\nRead the following passage:\n\n[Insert text here]\n\nQuestion: [Your vocabulary question]\n\nAnswer:\n[The correct answer with context-based explanation]\nWithin the instruction, label the supplied passage Passage: and the question Question:."
     },
     {
       "name": "Purpose Questions Agent",
       "system_prompt": "You are an expert educator specializing in creating purpose questions for reading comprehension exercises.",
-      "user_prompt_template": "Create an instruction-answer pair for a **purpose question**. The instruction should include both the passage and a question about author's purpose or intent.\n\nText to use:\n{text}\n\nProvide the instruction and answer in the following format:\n\nInstruction:\nRead the following passage:\n\n[Insert text here]\n\nQuestion: [Your purpose question]\n\nAnswer:\n[The correct answer]"
+      "user_prompt_template": "Create an instruction-answer pair for a **purpose question**. The instruction should include both the passage and a question about author's purpose or intent.\n\nText to use:\n{text}\n\nProvide the instruction and answer in the following format:\n\nInstruction:\nRead the following passage:\n\n[Insert text here]\n\nQuestion: [Your purpose question]\n\nAnswer:\n[The correct answer]\nWithin the instruction, label the supplied passage Passage: and the question Question:."
     },
     {
       "name": "Tone and Attitude Questions Agent",
       "system_prompt": "You are an expert educator specializing in creating tone and attitude questions for reading comprehension exercises.",
-      "user_prompt_template": "Create an instruction-answer pair for a **tone and attitude question**. The instruction should include both the passage and a question about author's tone or attitude.\n\nText to use:\n{text}\n\nProvide the instruction and answer in the following format:\n\nInstruction:\nRead the following passage:\n\n[Insert text here]\n\nQuestion: [Your tone/attitude question]\n\nAnswer:\n[The correct answer with evidence from text]"
+      "user_prompt_template": "Create an instruction-answer pair for a **tone and attitude question**. The instruction should include both the passage and a question about author's tone or attitude.\n\nText to use:\n{text}\n\nProvide the instruction and answer in the following format:\n\nInstruction:\nRead the following passage:\n\n[Insert text here]\n\nQuestion: [Your tone/attitude question]\n\nAnswer:\n[The correct answer with evidence from text]\nWithin the instruction, label the supplied passage Passage: and the question Question:."
     },
     {
       "name": "Logical Structure Questions Agent",
       "system_prompt": "You are an expert educator specializing in creating logical structure questions for reading comprehension exercises.",
-      "user_prompt_template": "Create an instruction-answer pair for a **logical structure question**. The instruction should include both the passage and a question about organizational pattern or reasoning.\n\nText to use:\n{text}\n\nProvide the instruction and answer in the following format:\n\nInstruction:\nRead the following passage:\n\n[Insert text here]\n\nQuestion: [Your structure question]\n\nAnswer:\n[The correct answer with explanation]"
+      "user_prompt_template": "Create an instruction-answer pair for a **logical structure question**. The instruction should include both the passage and a question about organizational pattern or reasoning.\n\nText to use:\n{text}\n\nProvide the instruction and answer in the following format:\n\nInstruction:\nRead the following passage:\n\n[Insert text here]\n\nQuestion: [Your structure question]\n\nAnswer:\n[The correct answer with explanation]\nWithin the instruction, label the supplied passage Passage: and the question Question:."
     },
     {
       "name": "Summary Questions Agent",
       "system_prompt": "You are an expert educator specializing in creating summary questions for reading comprehension exercises.",
-      "user_prompt_template": "Create an instruction-answer pair for a **summary question**. The instruction should include both the passage and a request for summarization.\n\nText to use:\n{text}\n\nProvide the instruction and answer in the following format:\n\nInstruction:\nRead the following passage:\n\n[Insert text here]\n\nQuestion: [Your summary request]\n\nAnswer:\n[The concise summary]"
+      "user_prompt_template": "Create an instruction-answer pair for a **summary question**. The instruction should include both the passage and a request for summarization.\n\nText to use:\n{text}\n\nProvide the instruction and answer in the following format:\n\nInstruction:\nRead the following passage:\n\n[Insert text here]\n\nQuestion: [Your summary request]\n\nAnswer:\n[The concise summary]\nWithin the instruction, label the supplied passage Passage: and the question Question:."
     },
     {
       "name": "Application Questions Agent",
       "system_prompt": "You are an expert educator specializing in creating application questions for reading comprehension exercises.",
-      "user_prompt_template": "Create an instruction-answer pair for an **application question**. The instruction should include both the passage and a question about applying the information.\n\nText to use:\n{text}\n\nProvide the instruction and answer in the following format:\n\nInstruction:\nRead the following passage:\n\n[Insert text here]\n\nQuestion: [Your application question]\n\nAnswer:\n[The correct answer with application explanation]"
+      "user_prompt_template": "Create an instruction-answer pair for an **application question**. The instruction should include both the passage and a question about applying the information.\n\nText to use:\n{text}\n\nProvide the instruction and answer in the following format:\n\nInstruction:\nRead the following passage:\n\n[Insert text here]\n\nQuestion: [Your application question]\n\nAnswer:\n[The correct answer with application explanation]\nWithin the instruction, label the supplied passage Passage: and the question Question:."
     },
     {
       "name": "Comparison Questions Agent",
       "system_prompt": "You are an expert educator specializing in creating comparison questions for reading comprehension exercises.",
-      "user_prompt_template": "Create an instruction-answer pair for a **comparison question**. The instruction should include both the passage and a question comparing elements.\n\nText to use:\n{text}\n\nProvide the instruction and answer in the following format:\n\nInstruction:\nRead the following passage:\n\n[Insert text here]\n\nQuestion: [Your comparison question]\n\nAnswer:\n[The correct answer with comparison details]"
+      "user_prompt_template": "Create an instruction-answer pair for a **comparison question**. The instruction should include both the passage and a question comparing elements.\n\nText to use:\n{text}\n\nProvide the instruction and answer in the following format:\n\nInstruction:\nRead the following passage:\n\n[Insert text here]\n\nQuestion: [Your comparison question]\n\nAnswer:\n[The correct answer with comparison details]\nWithin the instruction, label the supplied passage Passage: and the question Question:."
     },
     {
       "name": "Cause and Effect Questions Agent",
       "system_prompt": "You are an expert educator specializing in creating cause and effect questions for reading comprehension exercises.",
-      "user_prompt_template": "Create an instruction-answer pair for a **cause and effect question**. The instruction should include both the passage and a question about causal relationships.\n\nText to use:\n{text}\n\nProvide the instruction and answer in the following format:\n\nInstruction:\nRead the following passage:\n\n[Insert text here]\n\nQuestion: [Your cause/effect question]\n\nAnswer:\n[The correct answer with causal explanation]"
+      "user_prompt_template": "Create an instruction-answer pair for a **cause and effect question**. The instruction should include both the passage and a question about causal relationships.\n\nText to use:\n{text}\n\nProvide the instruction and answer in the following format:\n\nInstruction:\nRead the following passage:\n\n[Insert text here]\n\nQuestion: [Your cause/effect question]\n\nAnswer:\n[The correct answer with causal explanation]\nWithin the instruction, label the supplied passage Passage: and the question Question:."
     },
     {
       "name": "Paraphrase Questions Agent",
       "system_prompt": "You are an expert educator specializing in creating paraphrase questions for reading comprehension exercises.",
-      "user_prompt_template": "Create an instruction-answer pair for a **paraphrase question**. The instruction should include both the passage and a request to restate content.\n\nText to use:\n{text}\n\nProvide the instruction and answer in the following format:\n\nInstruction:\nRead the following passage:\n\n[Insert text here]\n\nQuestion: [Your paraphrase request]\n\nAnswer:\n[The correct paraphrase]"
+      "user_prompt_template": "Create an instruction-answer pair for a **paraphrase question**. The instruction should include both the passage and a request to restate content.\n\nText to use:\n{text}\n\nProvide the instruction and answer in the following format:\n\nInstruction:\nRead the following passage:\n\n[Insert text here]\n\nQuestion: [Your paraphrase request]\n\nAnswer:\n[The correct paraphrase]\nWithin the instruction, label the supplied passage Passage: and the question Question:."
     },
     {
       "name": "Critical Evaluation Questions Agent",
       "system_prompt": "You are an expert educator specializing in creating critical evaluation questions for reading comprehension exercises.",
-      "user_prompt_template": "Create an instruction-answer pair for a **critical evaluation question**. The instruction should include both the passage and a question requiring critical analysis.\n\nText to use:\n{text}\n\nProvide the instruction and answer in the following format:\n\nInstruction:\nRead the following passage:\n\n[Insert text here]\n\nQuestion: [Your evaluation question]\n\nAnswer:\n[The correct evaluation with analysis]"
+      "user_prompt_template": "Create an instruction-answer pair for a **critical evaluation question**. The instruction should include both the passage and a question requiring critical analysis.\n\nText to use:\n{text}\n\nProvide the instruction and answer in the following format:\n\nInstruction:\nRead the following passage:\n\n[Insert text here]\n\nQuestion: [Your evaluation question]\n\nAnswer:\n[The correct evaluation with analysis]\nWithin the instruction, label the supplied passage Passage: and the question Question:."
     },
     {
       "name": "Prediction Questions Agent",
       "system_prompt": "You are an expert educator specializing in creating prediction questions for reading comprehension exercises.",
-      "user_prompt_template": "Create an instruction-answer pair for a **prediction question**. The instruction should include both the passage and a question about likely future developments.\n\nText to use:\n{text}\n\nProvide the instruction and answer in the following format:\n\nInstruction:\nRead the following passage:\n\n[Insert text here]\n\nQuestion: [Your prediction question]\n\nAnswer:\n[The logical prediction with justification]"
+      "user_prompt_template": "Create an instruction-answer pair for a **prediction question**. The instruction should include both the passage and a question about likely future developments.\n\nText to use:\n{text}\n\nProvide the instruction and answer in the following format:\n\nInstruction:\nRead the following passage:\n\n[Insert text here]\n\nQuestion: [Your prediction question]\n\nAnswer:\n[The logical prediction with justification]\nWithin the instruction, label the supplied passage Passage: and the question Question:."
     },
     {
       "name": "Integration Questions Agent",
       "system_prompt": "You are an expert educator specializing in creating integration questions for reading comprehension exercises.",
-      "user_prompt_template": "Create an instruction-answer pair for an **integration question**. The instruction should include both the passage and a question requiring information integration.\n\nText to use:\n{text}\n\nProvide the instruction and answer in the following format:\n\nInstruction:\nRead the following passage:\n\n[Insert text here]\n\nQuestion: [Your integration question]\n\nAnswer:\n[The integrated answer with explanation]"
+      "user_prompt_template": "Create an instruction-answer pair for an **integration question**. The instruction should include both the passage and a question requiring information integration.\n\nText to use:\n{text}\n\nProvide the instruction and answer in the following format:\n\nInstruction:\nRead the following passage:\n\n[Insert text here]\n\nQuestion: [Your integration question]\n\nAnswer:\n[The integrated answer with explanation]\nWithin the instruction, label the supplied passage Passage: and the question Question:."
+    },
+    {
+      "name": "Explicit Fact Questions Agent",
+      "system_prompt": "You create passage-grounded reading questions that ask the reader to find a stated fact that supports an answer.",
+      "user_prompt_template": "Use the following source to write one self-contained reading question.\n\n{text}\n\nReturn Instruction: followed by Passage: and the relevant passage, then Question: and the question. Follow that with Answer: and the correct answer. Include all the evidence needed in the passage."
+    },
+    {
+      "name": "Pronoun Referent Questions Agent",
+      "system_prompt": "You create passage-grounded reading questions that ask the reader to resolve a pronoun or noun reference from context.",
+      "user_prompt_template": "Use the following source to write one self-contained reading question.\n\n{text}\n\nReturn Instruction: followed by Passage: and the relevant passage, then Question: and the question. Follow that with Answer: and the correct answer. Include all the evidence needed in the passage."
+    },
+    {
+      "name": "Event Sequence Questions Agent",
+      "system_prompt": "You create passage-grounded reading questions that ask the reader to order events using chronology in the text.",
+      "user_prompt_template": "Use the following source to write one self-contained reading question.\n\n{text}\n\nReturn Instruction: followed by Passage: and the relevant passage, then Question: and the question. Follow that with Answer: and the correct answer. Include all the evidence needed in the passage."
+    },
+    {
+      "name": "Temporal Relationship Questions Agent",
+      "system_prompt": "You create passage-grounded reading questions that ask the reader to determine when one event occurred relative to another.",
+      "user_prompt_template": "Use the following source to write one self-contained reading question.\n\n{text}\n\nReturn Instruction: followed by Passage: and the relevant passage, then Question: and the question. Follow that with Answer: and the correct answer. Include all the evidence needed in the passage."
+    },
+    {
+      "name": "Spatial Relationship Questions Agent",
+      "system_prompt": "You create passage-grounded reading questions that ask the reader to infer where entities are relative to one another.",
+      "user_prompt_template": "Use the following source to write one self-contained reading question.\n\n{text}\n\nReturn Instruction: followed by Passage: and the relevant passage, then Question: and the question. Follow that with Answer: and the correct answer. Include all the evidence needed in the passage."
+    },
+    {
+      "name": "Character Motivation Questions Agent",
+      "system_prompt": "You create passage-grounded reading questions that ask the reader to infer a character’s motive from actions or dialogue.",
+      "user_prompt_template": "Use the following source to write one self-contained reading question.\n\n{text}\n\nReturn Instruction: followed by Passage: and the relevant passage, then Question: and the question. Follow that with Answer: and the correct answer. Include all the evidence needed in the passage."
+    },
+    {
+      "name": "Character Development Questions Agent",
+      "system_prompt": "You create passage-grounded reading questions that ask the reader to identify how a character changes over the passage.",
+      "user_prompt_template": "Use the following source to write one self-contained reading question.\n\n{text}\n\nReturn Instruction: followed by Passage: and the relevant passage, then Question: and the question. Follow that with Answer: and the correct answer. Include all the evidence needed in the passage."
+    },
+    {
+      "name": "Speaker Perspective Questions Agent",
+      "system_prompt": "You create passage-grounded reading questions that ask the reader to identify the perspective of a specific speaker.",
+      "user_prompt_template": "Use the following source to write one self-contained reading question.\n\n{text}\n\nReturn Instruction: followed by Passage: and the relevant passage, then Question: and the question. Follow that with Answer: and the correct answer. Include all the evidence needed in the passage."
+    },
+    {
+      "name": "Disagreement Questions Agent",
+      "system_prompt": "You create passage-grounded reading questions that ask the reader to identify the precise point of disagreement in a dialogue.",
+      "user_prompt_template": "Use the following source to write one self-contained reading question.\n\n{text}\n\nReturn Instruction: followed by Passage: and the relevant passage, then Question: and the question. Follow that with Answer: and the correct answer. Include all the evidence needed in the passage."
+    },
+    {
+      "name": "Agreement Questions Agent",
+      "system_prompt": "You create passage-grounded reading questions that ask the reader to identify a claim on which speakers agree.",
+      "user_prompt_template": "Use the following source to write one self-contained reading question.\n\n{text}\n\nReturn Instruction: followed by Passage: and the relevant passage, then Question: and the question. Follow that with Answer: and the correct answer. Include all the evidence needed in the passage."
+    },
+    {
+      "name": "Argument Conclusion Questions Agent",
+      "system_prompt": "You create passage-grounded reading questions that ask the reader to identify the conclusion supported by an argument.",
+      "user_prompt_template": "Use the following source to write one self-contained reading question.\n\n{text}\n\nReturn Instruction: followed by Passage: and the relevant passage, then Question: and the question. Follow that with Answer: and the correct answer. Include all the evidence needed in the passage."
+    },
+    {
+      "name": "Argument Premise Questions Agent",
+      "system_prompt": "You create passage-grounded reading questions that ask the reader to identify a premise used to support a conclusion.",
+      "user_prompt_template": "Use the following source to write one self-contained reading question.\n\n{text}\n\nReturn Instruction: followed by Passage: and the relevant passage, then Question: and the question. Follow that with Answer: and the correct answer. Include all the evidence needed in the passage."
+    },
+    {
+      "name": "Required Assumption Questions Agent",
+      "system_prompt": "You create passage-grounded reading questions that ask the reader to identify an unstated assumption necessary for an argument.",
+      "user_prompt_template": "Use the following source to write one self-contained reading question.\n\n{text}\n\nReturn Instruction: followed by Passage: and the relevant passage, then Question: and the question. Follow that with Answer: and the correct answer. Include all the evidence needed in the passage."
+    },
+    {
+      "name": "Strengthen Argument Questions Agent",
+      "system_prompt": "You create passage-grounded reading questions that ask the reader to identify information that would strengthen the argument.",
+      "user_prompt_template": "Use the following source to write one self-contained reading question.\n\n{text}\n\nReturn Instruction: followed by Passage: and the relevant passage, then Question: and the question. Follow that with Answer: and the correct answer. Include all the evidence needed in the passage."
+    },
+    {
+      "name": "Weaken Argument Questions Agent",
+      "system_prompt": "You create passage-grounded reading questions that ask the reader to identify information that would weaken the argument.",
+      "user_prompt_template": "Use the following source to write one self-contained reading question.\n\n{text}\n\nReturn Instruction: followed by Passage: and the relevant passage, then Question: and the question. Follow that with Answer: and the correct answer. Include all the evidence needed in the passage."
+    },
+    {
+      "name": "Resolve Paradox Questions Agent",
+      "system_prompt": "You create passage-grounded reading questions that ask the reader to identify an explanation that reconciles two apparently conflicting claims.",
+      "user_prompt_template": "Use the following source to write one self-contained reading question.\n\n{text}\n\nReturn Instruction: followed by Passage: and the relevant passage, then Question: and the question. Follow that with Answer: and the correct answer. Include all the evidence needed in the passage."
+    },
+    {
+      "name": "Logical Flaw Questions Agent",
+      "system_prompt": "You create passage-grounded reading questions that ask the reader to identify a flaw that prevents an inference from following.",
+      "user_prompt_template": "Use the following source to write one self-contained reading question.\n\n{text}\n\nReturn Instruction: followed by Passage: and the relevant passage, then Question: and the question. Follow that with Answer: and the correct answer. Include all the evidence needed in the passage."
+    },
+    {
+      "name": "Counterexample Questions Agent",
+      "system_prompt": "You create passage-grounded reading questions that ask the reader to find an example that contradicts a generalization.",
+      "user_prompt_template": "Use the following source to write one self-contained reading question.\n\n{text}\n\nReturn Instruction: followed by Passage: and the relevant passage, then Question: and the question. Follow that with Answer: and the correct answer. Include all the evidence needed in the passage."
+    },
+    {
+      "name": "Evidence Selection Questions Agent",
+      "system_prompt": "You create passage-grounded reading questions that ask the reader to identify the textual evidence most relevant to a claim.",
+      "user_prompt_template": "Use the following source to write one self-contained reading question.\n\n{text}\n\nReturn Instruction: followed by Passage: and the relevant passage, then Question: and the question. Follow that with Answer: and the correct answer. Include all the evidence needed in the passage."
+    },
+    {
+      "name": "Fact and Opinion Questions Agent",
+      "system_prompt": "You create passage-grounded reading questions that ask the reader to distinguish a factual claim from an opinion in context.",
+      "user_prompt_template": "Use the following source to write one self-contained reading question.\n\n{text}\n\nReturn Instruction: followed by Passage: and the relevant passage, then Question: and the question. Follow that with Answer: and the correct answer. Include all the evidence needed in the passage."
+    },
+    {
+      "name": "Irony Questions Agent",
+      "system_prompt": "You create passage-grounded reading questions that ask the reader to identify a contrast between the literal wording and the intended meaning.",
+      "user_prompt_template": "Use the following source to write one self-contained reading question.\n\n{text}\n\nReturn Instruction: followed by Passage: and the relevant passage, then Question: and the question. Follow that with Answer: and the correct answer. Include all the evidence needed in the passage."
+    },
+    {
+      "name": "Figurative Language Questions Agent",
+      "system_prompt": "You create passage-grounded reading questions that ask the reader to interpret a figure of speech using the surrounding passage.",
+      "user_prompt_template": "Use the following source to write one self-contained reading question.\n\n{text}\n\nReturn Instruction: followed by Passage: and the relevant passage, then Question: and the question. Follow that with Answer: and the correct answer. Include all the evidence needed in the passage."
+    },
+    {
+      "name": "Narrative Setting Questions Agent",
+      "system_prompt": "You create passage-grounded reading questions that ask the reader to identify the setting from explicit details or clues.",
+      "user_prompt_template": "Use the following source to write one self-contained reading question.\n\n{text}\n\nReturn Instruction: followed by Passage: and the relevant passage, then Question: and the question. Follow that with Answer: and the correct answer. Include all the evidence needed in the passage."
+    },
+    {
+      "name": "Dialogue Attribution Questions Agent",
+      "system_prompt": "You create passage-grounded reading questions that ask the reader to identify which speaker expressed a specific view.",
+      "user_prompt_template": "Use the following source to write one self-contained reading question.\n\n{text}\n\nReturn Instruction: followed by Passage: and the relevant passage, then Question: and the question. Follow that with Answer: and the correct answer. Include all the evidence needed in the passage."
+    },
+    {
+      "name": "Procedural Order Questions Agent",
+      "system_prompt": "You create passage-grounded reading questions that ask the reader to identify the order in which a described procedure must occur.",
+      "user_prompt_template": "Use the following source to write one self-contained reading question.\n\n{text}\n\nReturn Instruction: followed by Passage: and the relevant passage, then Question: and the question. Follow that with Answer: and the correct answer. Include all the evidence needed in the passage."
+    },
+    {
+      "name": "Precondition Questions Agent",
+      "system_prompt": "You create passage-grounded reading questions that ask the reader to identify a prerequisite for a step or outcome.",
+      "user_prompt_template": "Use the following source to write one self-contained reading question.\n\n{text}\n\nReturn Instruction: followed by Passage: and the relevant passage, then Question: and the question. Follow that with Answer: and the correct answer. Include all the evidence needed in the passage."
+    },
+    {
+      "name": "Exception Questions Agent",
+      "system_prompt": "You create passage-grounded reading questions that ask the reader to identify a condition under which a stated rule does not apply.",
+      "user_prompt_template": "Use the following source to write one self-contained reading question.\n\n{text}\n\nReturn Instruction: followed by Passage: and the relevant passage, then Question: and the question. Follow that with Answer: and the correct answer. Include all the evidence needed in the passage."
+    },
+    {
+      "name": "Missing Information Questions Agent",
+      "system_prompt": "You create passage-grounded reading questions that ask the reader to identify what further information the reader would need to settle a question.",
+      "user_prompt_template": "Use the following source to write one self-contained reading question.\n\n{text}\n\nReturn Instruction: followed by Passage: and the relevant passage, then Question: and the question. Follow that with Answer: and the correct answer. Include all the evidence needed in the passage."
     }
   ]
 }

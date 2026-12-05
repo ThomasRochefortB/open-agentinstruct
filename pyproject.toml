@@ -27,6 +27,8 @@ dynamic = ["dependencies", "optional-dependencies"]
 
 [project.scripts]
 open-agentinstruct-generate = "open_agentinstruct.cli:main_wrapper"
+open-agentinstruct-workflow = "open_agentinstruct.workflows:main"
+open-agentinstruct-experiment = "open_agentinstruct.experiment:main"
 
 [project.urls]
 Homepage = "https://github.com/ThomasRochefortB/open-agentinstruct"
