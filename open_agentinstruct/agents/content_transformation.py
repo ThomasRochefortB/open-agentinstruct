@@ -17,7 +17,6 @@ async def process_with_agent(
     user_prompt += irrelevance_instruction
 
     try:
-        # Use the async_chat_completion function instead of directly calling the OpenAI API
         content = await async_chat_completion(
             system_prompt=system_prompt, user_prompt=user_prompt
         )

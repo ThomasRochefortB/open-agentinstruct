@@ -10,30 +10,15 @@ uv sync --locked --all-extras --group dev
 uv run --locked pytest
 ```
 
-Runtime security floors are included in package metadata, rather than protecting
-only lockfile consumers. The current SDK pin is `litellm==1.103.8`, an official
-October 24 post-incident backport listed in the maintainer's incident notice.
-Later LiteLLM 1.106.6 requires `filelock<4`, which resolves to a release affected
-by known FileLock advisories. This backport does not impose that cap, allowing
-patched FileLock 4.2.1 or later. The pin must be reviewed together with a strict
-audit and completion-adapter tests before updating it. No advisory exclusions or
-resolver overrides are used.
+Runtime security minimums are included in package metadata. Chat requests use
+the existing `aiohttp` dependency to call OpenRouter directly.
 
-This project calls LiteLLM's `acompletion` SDK; it does not install the proxy
-extra or launch a LiteLLM proxy. SDK dependency presence alone does not prove
-that proxy-specific vulnerabilities are reachable.
+## Historical LiteLLM incident
 
-The compromised `litellm==1.107.0` is excluded by the exact pin. A dependency fix
-cannot determine whether an earlier environment ran compromised artifacts.
-Review retained build/install logs and artifact metadata for the October 21
-incident window from a clean environment. If that release executed, follow the
-maintainer's incident-recovery guidance; updating dependencies alone does not
-undo credential theft. No existing user environment was examined or modified.
-
-Sources:
-- [LiteLLM incident notice and post-incident backports](https://docs.litellm.ai/blog/security-incident-oct-21-2026)
-- [PyPI metadata for the reviewed backport](https://pypi.org/pypi/litellm/1.103.8/json)
-- [Example FileLock advisory fixed in 4.2.1](https://github.com/advisories/GHSA-8mx5-7m5m-r77g)
+For environments that used LiteLLM before the OpenRouter migration, review
+retained build and install logs and artifact metadata from the October 21, 2026
+incident window. If the compromised `litellm==1.107.0` release executed, follow
+the maintainer's recovery steps. [LiteLLM incident notice](https://docs.litellm.ai/blog/security-incident-oct-21-2026)
 
 ## PyPI publishing is blocked until setup is verified
 

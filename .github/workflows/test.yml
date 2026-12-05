@@ -23,7 +23,6 @@ jobs:
       matrix:
         python-version: ['3.11', '3.12', '3.13', '3.14']
     env:
-      LITELLM_LOCAL_MODEL_COST_MAP: 'True'
       PYTHON_DOTENV_DISABLED: '1'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -52,7 +51,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      LITELLM_LOCAL_MODEL_COST_MAP: 'True'
       PYTHON_DOTENV_DISABLED: '1'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7

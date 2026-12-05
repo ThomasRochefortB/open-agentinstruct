@@ -14,5 +14,5 @@ installs. CI audits all locked runtime, test and development dependencies before
 installing them. A passing audit covers known package advisories for its current
 platform, not every code path or deployed environment.
 
-See [the security and publishing guide](docs/security.md) for the LiteLLM pin,
-incident exposure checks, and required release configuration.
+See [the security and publishing guide](docs/security.md) for historical incident
+exposure checks and required release configuration.

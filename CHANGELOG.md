@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Route all chat completions through OpenRouter and configure access with `OPENROUTER_API_KEY`.
+
 ## 0.1.1 — 2026-11-02
 
 - Resolve audited dependencies and enforce patched runtime minimums, including the compatible LiteLLM 1.103.8 backport.
