@@ -59,14 +59,19 @@ def test_verification_requires_evidence_from_the_passage_and_checks_unanswerabil
         == "evidence_is_not_in_example"
     )
     variant = {
-        "instruction": "Passage: The meeting took place.\nQuestion: When?",
+        "instruction": "Passage: The meeting took place.\nQuestion: When did the meeting start?",
         "answer": "No start time is given.",
         "refinement_kind": "unanswerable",
+        "prior_instruction": RC,
     }
     good.return_value = '{"status":"unanswerable","correct":true}'
     assert (
         asyncio.run(verify_pair(variant, "reading_comprehension", good)).reason
         == "unanswerable"
+    )
+    variant["instruction"] = "Passage: The meeting took place.\nQuestion: Who attended?"
+    assert asyncio.run(verify_pair(variant, "reading_comprehension", good)).reason == (
+        "counterfactual_must_edit_passage_and_keep_question"
     )
 
 
@@ -190,7 +195,8 @@ def test_cli_reads_generated_workflow_and_writes_verified_rows(tmp_path, monkeyp
             "mock/seeds",
             "--all-tasks",
             "--debug",
-            "--skip-refinement",
+            "--request-budget",
+            "3",
             "--agent-config-path",
             str(config_dir.parent),
             "--output-dir",
@@ -223,3 +229,4 @@ def test_cli_reads_generated_workflow_and_writes_verified_rows(tmp_path, monkeyp
     assert row["messages"][-1]["content"] == "Noon."
     assert row["metadata"]["verification"]["status"] == "verified"
     assert event["reported_usage"] == {"prompt_tokens": 3}
+    assert event["requests_skipped"] == 3

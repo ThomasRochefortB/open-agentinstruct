@@ -32,12 +32,25 @@ async def verify_pair(pair, task, complete, *, independent_review=False):
         return Verdict("rejected", "empty_instruction_or_answer")
     evidence_source = instruction
     question = instruction
+    kind = pair.get("refinement_kind")
     if task == "reading_comprehension":
         passage = PASSAGE.search(instruction)
         if not passage:
             return Verdict("rejected", "missing_passage_or_question")
         evidence_source = passage[1]
         question = instruction[passage.end() :]
+        if kind in {"unanswerable", "answer_change"}:
+            prior_instruction = pair.get("prior_instruction", "")
+            prior_passage = PASSAGE.search(prior_instruction)
+            if (
+                not prior_passage
+                or normalized(prior_passage[1]) == normalized(evidence_source)
+                or normalized(prior_instruction[prior_passage.end() :])
+                != normalized(question)
+            ):
+                return Verdict(
+                    "rejected", "counterfactual_must_edit_passage_and_keep_question"
+                )
     options = OPTION.findall(question)
     if task == "multiple_choice_question" or (
         task == "reading_comprehension" and len(options) > 1
@@ -54,11 +67,7 @@ async def verify_pair(pair, task, complete, *, independent_review=False):
     if not (labels or independent_review or task in {"reading_comprehension", "rag"}):
         return Verdict("format_checked", "nonempty_pair")
 
-    expected = (
-        "unanswerable"
-        if pair.get("refinement_kind") == "unanswerable"
-        else "answerable"
-    )
+    expected = "unanswerable" if kind == "unanswerable" else "answerable"
     try:
         result = json_object(
             await complete(
@@ -110,7 +119,7 @@ async def verify_pair(pair, task, complete, *, independent_review=False):
             )
     if expected == "unanswerable" and result.get("correct_options"):
         return Verdict("rejected", "unanswerable_example_has_correct_option")
-    if pair.get("refinement_kind") == "answer_change" and (
+    if kind == "answer_change" and (
         result.get("changed") is not True
         or normalized(answer) == normalized(pair.get("prior_answer") or "")
     ):

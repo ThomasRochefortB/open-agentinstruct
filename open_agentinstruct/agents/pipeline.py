@@ -97,55 +97,72 @@ async def process_seed(
     audit = Counter(
         {"transformed_passages": len(transformed), "seed_pairs": len(pairs)}
     )
-    if not args.skip_refinement and not args.single_prompt:
-        pairs = await refine_instructions(
-            pairs,
+    tool_task = task in {"tool_use", "web_agent"}
+    accepted = []
+    seen = set()
+    traces_attempted = 0
+
+    async def review_candidates(candidates):
+        nonlocal traces_attempted
+        audit["candidates"] += len(candidates)
+        if tool_task:
+            # Keep the total number of instrumented conversations per seed bounded.
+            slots = 3 - traces_attempted
+            candidates = rng.sample(candidates, min(slots, len(candidates)))
+            traces_attempted += len(candidates)
+        eligible = []
+        for original in candidates:
+            pair = (
+                await generate_trace(original, task, budget) if tool_task else original
+            )
+            if pair is None:
+                audit["rejected_tool_trace"] += 1
+                continue
+            messages = sample_messages(pair)
+            encoded = json.dumps(messages, sort_keys=True, ensure_ascii=False)
+            sample_id = sha256(encoded.encode()).hexdigest()
+            if sample_id in seen:
+                audit["duplicates"] += 1
+                continue
+            seen.add(sample_id)
+            verdict = await verify_pair(
+                pair, task, review, independent_review=tool_task or args.review_all
+            )
+            audit[verdict.status] += 1
+            audit[f"reason_{verdict.reason}"] += 1
+            audit.update(f"flag_{flag}" for flag in verdict.review_flags)
+            if verdict.status == "rejected":
+                continue
+            eligible.append(original)
+            accepted.append(
+                {
+                    **pair,
+                    "messages": messages,
+                    "sample_id": sample_id,
+                    "seed_id": seed_id,
+                    "verification": asdict(verdict),
+                }
+            )
+        return eligible
+
+    # Verify originals first so a limited request budget can still produce usable data.
+    originals = await review_candidates(pairs[:1] if tool_task else pairs)
+    if (
+        originals
+        and not args.skip_refinement
+        and not args.single_prompt
+        and args.refinement_rounds
+    ):
+        refinements = await refine_instructions(
+            originals,
             budget,
             max_rounds=args.refinement_rounds,
             variant_goals=workflow.get("refinements"),
             keep_originals=True,
         )
-    audit["candidates"] = len(pairs)
-    tool_task = task in {"tool_use", "web_agent"}
-    if tool_task:
-        # Keep the number of instrumented conversations per seed bounded.
-        pairs = rng.sample(pairs, min(3, len(pairs)))
-
-    accepted = []
-    seen = set()
-    for pair in pairs:
-        if tool_task:
-            pair = await generate_trace(pair, task, budget)
-            if pair is None:
-                audit["rejected_tool_trace"] += 1
-                continue
-        messages = sample_messages(pair)
-        encoded = json.dumps(messages, sort_keys=True, ensure_ascii=False)
-        sample_id = sha256(encoded.encode()).hexdigest()
-        if sample_id in seen:
-            audit["duplicates"] += 1
-            continue
-        seen.add(sample_id)
-        verdict = await verify_pair(
-            pair,
-            task,
-            review,
-            independent_review=tool_task or args.review_all,
-        )
-        audit[verdict.status] += 1
-        audit[f"reason_{verdict.reason}"] += 1
-        audit.update(f"flag_{flag}" for flag in verdict.review_flags)
-        if verdict.status == "rejected":
-            continue
-        accepted.append(
-            {
-                **pair,
-                "messages": messages,
-                "sample_id": sample_id,
-                "seed_id": seed_id,
-                "verification": asdict(verdict),
-            }
-        )
+        await review_candidates(refinements[len(originals) :])
+    if tool_task and traces_attempted < 3:
+        await review_candidates(pairs[1:])
     return accepted, {
         "seed_id": seed_id,
         "counts": dict(audit),

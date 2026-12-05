@@ -209,6 +209,7 @@ Remember to maintain the same format as the original content (including multiple
         if result:
             result["refinement_kind"] = kind
             result["prior_answer"] = answer
+            result["prior_instruction"] = instruction
             result["agent"] = f"Refinement Round {round_number + 1}, Goal {goal_number}"
             # Preserve the transformed content information from the original pair
             result["transformed_content"] = pair.get("transformed_content")
