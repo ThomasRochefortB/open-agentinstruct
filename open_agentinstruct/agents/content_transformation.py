@@ -26,7 +26,11 @@ async def process_with_agent(
             print(f"{agent_name}: Marked content as irrelevant.")
             return None
 
-        return {"type": agent_name.lower().replace(" ", "_"), "content": content}
+        return {
+            "type": agent_name.lower().replace(" ", "_"),
+            "agent_name": agent_name,
+            "content": content,
+        }
 
     except Exception as e:
         print(f"Error processing with {agent_name}: {e}")
@@ -34,13 +38,13 @@ async def process_with_agent(
 
 
 async def content_transformation_flow(
-    text, content_agents, async_chat_completion, debug=False
+    text, content_agents, async_chat_completion, debug=False, *, rng=random
 ):
     # Limit to one agent if debug mode is enabled
     if debug:
         agents_to_use = content_agents[:1]
     else:
-        agents_to_use = random.sample(content_agents, min(3, len(content_agents)))
+        agents_to_use = rng.sample(content_agents, min(3, len(content_agents)))
 
     # Create a list of asyncio tasks for each agent
     tasks = [

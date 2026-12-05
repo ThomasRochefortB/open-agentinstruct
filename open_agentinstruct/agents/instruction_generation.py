@@ -119,6 +119,9 @@ async def generate_instructions(
     async_chat_completion,
     original_text,  # Add original_text parameter
     debug=False,
+    *,
+    routes=None,
+    rng=random,
 ):
     instruction_answer_pairs = []
 
@@ -126,22 +129,26 @@ async def generate_instructions(
     if debug:
         agents_to_use = instruction_agents[:1]
     else:
-        agents_to_use = random.sample(
-            instruction_agents, min(3, len(instruction_agents))
-        )
+        agents_to_use = rng.sample(instruction_agents, min(3, len(instruction_agents)))
 
     # Create a list of asyncio tasks for each transformed content and agent
-    tasks = [
-        process_with_instruction_agent(
-            agent_config,
-            item,
-            original_text,  # Pass original_text through
-            one_shot_example,
-            async_chat_completion,
+    tasks = []
+    for item in transformed_contents:
+        targets = (routes or {}).get(item.get("agent_name"))
+        selected = agents_to_use
+        if targets:
+            eligible = [
+                agent for agent in instruction_agents if agent["name"] in targets
+            ]
+            selected = (
+                eligible[:1] if debug else rng.sample(eligible, min(3, len(eligible)))
+            )
+        tasks.extend(
+            process_with_instruction_agent(
+                agent, item, original_text, one_shot_example, async_chat_completion
+            )
+            for agent in selected
         )
-        for item in transformed_contents
-        for agent_config in agents_to_use
-    ]
 
     # Run all tasks concurrently
     results = await asyncio.gather(*tasks)

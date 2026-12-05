@@ -9,14 +9,13 @@ import sys  # Added for main_wrapper
 import aiohttp
 
 # Use relative imports within the package
-from .agents.instruction_generation import generate_instructions
-from .agents.instruction_refinement import refine_instructions
-from .agents.content_transformation import content_transformation_flow
+from .agents.pipeline import process_seed
 from .utils.text_extraction import (
     extract_text_chunks_from_dataset,
     extract_text_chunks_from_pdf,
 )
 from .utils.agent_utils import load_agent_configs
+from .workflows import load_workflow, validate_workflow, workflow_path
 from .agents.async_chat import (
     DEFAULT_MODEL,
     async_chat_completion,
@@ -108,6 +107,33 @@ def setup_parser():
         "--skip-refinement",
         action="store_true",
         help="Skip the instruction refinement step.",
+    )
+    parser.add_argument(
+        "--single-prompt",
+        action="store_true",
+        help="Generate control data with one instruction-generation prompt per seed.",
+    )
+    parser.add_argument("--refinement-rounds", type=int, choices=range(4), default=1)
+    parser.add_argument("--seed", type=int, help="Seed for agent routing and sampling.")
+    parser.add_argument(
+        "--review-model",
+        type=openrouter_model_id,
+        help="OpenRouter model ID for the independent verification pass.",
+    )
+    parser.add_argument(
+        "--review-all",
+        action="store_true",
+        help="Run independent semantic review for all task types.",
+    )
+    parser.add_argument(
+        "--request-budget",
+        type=int,
+        help="Maximum generation and verification requests per seed.",
+    )
+    parser.add_argument(
+        "--audit-dir",
+        type=Path,
+        help="Write per-seed quality counts and reported usage here.",
     )
     parser.add_argument(
         "--include-content",
@@ -271,6 +297,9 @@ async def process_chunk(
     semaphore,
     queue,
     async_chat_fn,  # Pass the partial function
+    *,
+    task_name,
+    workflow,
 ):
     """Processes a single chunk of text."""
     async with semaphore:
@@ -296,26 +325,20 @@ async def process_chunk(
                 await queue.put({"skipped_chunk": chunk_index})
                 return
 
-            # Use relative imports for agent flows
-            transformed_contents = await content_transformation_flow(
-                text, content_agents, async_chat_fn, current_args.debug
-            )
-
-            instruction_answer_pairs = await generate_instructions(
-                transformed_contents,
+            refined_pairs, audit = await process_seed(
+                text,
+                task_name,
+                content_agents,
                 instruction_agents,
                 one_shot_example,
+                workflow,
+                current_args,
                 async_chat_fn,
-                text,  # Pass the original text
-                current_args.debug,
             )
-
-            if not current_args.skip_refinement:
-                refined_pairs = await refine_instructions(
-                    instruction_answer_pairs, async_chat_fn, max_rounds=1
+            if current_args.audit_dir:
+                await queue.put(
+                    {"audit": {**audit, "source": source_name, "task": task_name}}
                 )
-            else:
-                refined_pairs = instruction_answer_pairs  # Skip refinement
 
             output_pairs = []
             for pair in refined_pairs:
@@ -325,6 +348,15 @@ async def process_chunk(
                     "answer": pair.get("answer", ""),
                     "source": source_name,
                     "model": current_args.model,
+                    "task": task_name,
+                    "seed_id": pair["seed_id"],
+                    "sample_id": pair["sample_id"],
+                    "verification": pair["verification"],
+                    "refinement": pair.get("refinement_kind", "original"),
+                    "generation": "single_prompt"
+                    if current_args.single_prompt
+                    else "workflow",
+                    "messages": pair["messages"],
                 }
                 # Conditionally add original/transformed content
                 if current_args.include_content:
@@ -378,6 +410,8 @@ async def process_task(task_name, current_args, async_chat_fn):
     print(f"Processing task: {task_name}")
     print(f"{'='*50}\n")
 
+    workflow_path(current_args.agent_config_path, task_name)
+
     # Determine file paths for this task
     output_file = Path(current_args.output_dir) / f"{task_name}.jsonl"
     # Determine source name for progress file (handle potential None)
@@ -396,9 +430,12 @@ async def process_task(task_name, current_args, async_chat_fn):
 
     try:
         # Load agent configs using relative import
+        workflow = load_workflow(current_args.agent_config_path, task_name)
         content_agents, instruction_agents, one_shot_example = load_agent_configs(
-            current_args.agent_config_path, task_name
+            current_args.agent_config_path, task_name, workflow
         )
+        if workflow:
+            validate_workflow(workflow, content_agents, instruction_agents)
     except FileNotFoundError as e:
         print(
             f"Error loading agent configurations for task '{task_name}' from '{current_args.agent_config_path}': {e}"
@@ -427,10 +464,13 @@ async def process_task(task_name, current_args, async_chat_fn):
 
     # Shuffle if requested
     if current_args.random:
-        task_specific_seed = random.randint(0, 10000) + hash(task_name) % 10000
-        task_rng = random.Random(task_specific_seed)
+        task_rng = (
+            random.Random(f"{current_args.seed}:{task_name}")
+            if current_args.seed is not None
+            else random
+        )
         task_rng.shuffle(chunks_with_indices)
-        print(f"Shuffled chunks for task {task_name} with seed {task_specific_seed}.")
+        print(f"Shuffled chunks for task {task_name}.")
 
     # Apply debug/max limits
     if current_args.debug:
@@ -473,6 +513,10 @@ async def process_task(task_name, current_args, async_chat_fn):
 
     semaphore = asyncio.Semaphore(current_args.concurrency)
     queue = asyncio.Queue()
+    audit_path = None
+    if current_args.audit_dir:
+        current_args.audit_dir.mkdir(parents=True, exist_ok=True)
+        audit_path = current_args.audit_dir / f"{task_name}.audit.jsonl"
 
     # Define the writer task specific to this process_task call
     async def task_writer(q, out_f_path, prog_f_path):
@@ -497,25 +541,19 @@ async def process_task(task_name, current_args, async_chat_fn):
                             metadata = {
                                 k: v
                                 for k, v in pair_data.items()
-                                if k not in ["instruction", "answer"]
+                                if k not in {"instruction", "answer", "messages"}
                             }
                             chat_data = {
-                                "messages": [
-                                    {
-                                        "role": "user",
-                                        "content": pair_data.get("instruction", ""),
-                                    },
-                                    {
-                                        "role": "assistant",
-                                        "content": pair_data.get("answer", ""),
-                                    },
-                                ],
+                                "messages": pair_data["messages"],
                                 "metadata": metadata,
                             }
                             data_f.write(json.dumps(chat_data) + "\n")
                         data_f.flush()  # Flush after writing pairs for a chunk
                     elif isinstance(item, dict):
-                        if "processed_chunk" in item:
+                        if "audit" in item and audit_path:
+                            with audit_path.open("a", encoding="utf-8") as audit_file:
+                                audit_file.write(json.dumps(item["audit"]) + "\n")
+                        elif "processed_chunk" in item:
                             chunk_index = item["processed_chunk"]
                             progress_f.write(f"{chunk_index}\n")
                             progress_f.flush()  # Flush after writing progress
@@ -563,6 +601,8 @@ async def process_task(task_name, current_args, async_chat_fn):
                 semaphore,
                 queue,
                 async_chat_fn,  # Pass partial chat function
+                task_name=task_name,
+                workflow=workflow,
             )
         )
         processing_tasks.append(task)
@@ -671,17 +711,14 @@ async def main_async(current_args):
                 instruction_dir = (
                     Path(args.agent_config_path) / "instruction_generation"
                 )
-                if not instruction_dir.is_dir():
-                    print(
-                        f"Error: Instruction generation config directory not found: {instruction_dir}"
-                    )
-                    return  # Exit this async function
-
-                task_names = []
-                for filename in os.listdir(instruction_dir):
-                    if filename.endswith("_instruction.json"):
-                        task_name = filename.replace("_instruction.json", "")
-                        task_names.append(task_name)
+                workflow_dir = Path(args.agent_config_path) / "workflows"
+                task_names = sorted(
+                    {
+                        path.name.removesuffix("_instruction.json")
+                        for path in instruction_dir.glob("*_instruction.json")
+                    }
+                    | {path.stem for path in workflow_dir.glob("*.json")}
+                )
 
                 if not task_names:
                     print(
@@ -762,6 +799,10 @@ def main_wrapper():
     # Basic validation
     if not cli_args.dataset_names and not cli_args.pdf_dir:
         parser.error("Either --dataset-names or --pdf-dir must be specified.")
+    if cli_args.request_budget is not None and cli_args.request_budget < 1:
+        parser.error("--request-budget must be positive.")
+    if cli_args.concurrency < 1:
+        parser.error("--concurrency must be positive.")
 
     # Run the async main function
     try:

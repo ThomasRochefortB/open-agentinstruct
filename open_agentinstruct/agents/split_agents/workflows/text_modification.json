@@ -1,0 +1,5 @@
+{
+  "refinements": {
+    "compound_edit": "Add a compatible editing constraint while keeping the original text in the instruction. Update the edited answer to satisfy both constraints."
+  }
+}

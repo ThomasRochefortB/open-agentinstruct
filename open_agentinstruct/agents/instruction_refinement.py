@@ -11,6 +11,9 @@ async def refine_instructions(
     max_rounds: int = 2,
     min_refinements: int = 1,
     goals: Optional[List[str]] = None,
+    *,
+    variant_goals=None,
+    keep_originals=False,
 ) -> List[Dict]:
     # Validate input
     if not instruction_answer_pairs:
@@ -41,6 +44,7 @@ async def refine_instructions(
             "Increase the precision and specificity of both the question and answer",
         ]
 
+    retained = refined_pairs.copy()
     for round_number in range(max_rounds):
         if len(refined_pairs) < min_refinements:
             print(
@@ -57,7 +61,13 @@ async def refine_instructions(
         try:
             for pair in refined_pairs:
                 tasks.append(
-                    refine_pair(pair, goals, round_number, async_chat_completion)
+                    refine_pair(
+                        pair,
+                        goals,
+                        round_number,
+                        async_chat_completion,
+                        variant_goals=variant_goals,
+                    )
                 )
 
             round_results = await asyncio.gather(*tasks, return_exceptions=True)
@@ -79,25 +89,36 @@ async def refine_instructions(
                 f"Round {round_number + 1} completed with {len(new_refined_pairs)} new pairs"
             )
             refined_pairs = new_refined_pairs.copy()
+            if keep_originals:
+                retained.extend(refined_pairs)
 
         except Exception as e:
             print(f"Error in refinement round {round_number + 1}: {str(e)}")
             break
 
     print(f"Refinement process completed with {len(refined_pairs)} final pairs")
-    return refined_pairs
+    return retained if keep_originals else refined_pairs
 
 
-async def refine_pair(pair, goals, round_number, async_chat_completion):
+async def refine_pair(
+    pair, goals, round_number, async_chat_completion, *, variant_goals=None
+):
     if not pair.get("instruction") or not pair.get("answer"):
         print(f"Invalid pair received in refine_pair: {pair}")
         return []
 
     tasks = []
-    for goal_number, goal in enumerate(goals, start=1):
+    variants = (
+        list(variant_goals.items())
+        if variant_goals
+        else [("general", goal) for goal in goals]
+    )
+    if pair.get("refinement_kind") == "unanswerable":
+        return []
+    for goal_number, (kind, goal) in enumerate(variants, start=1):
         tasks.append(
             refine_with_goal(
-                pair, goal, goal_number, round_number, async_chat_completion
+                pair, goal, goal_number, round_number, async_chat_completion, kind=kind
             )
         )
     try:
@@ -121,7 +142,7 @@ async def refine_pair(pair, goals, round_number, async_chat_completion):
 
 
 async def refine_with_goal(
-    pair, goal, goal_number, round_number, async_chat_completion
+    pair, goal, goal_number, round_number, async_chat_completion, *, kind="general"
 ):
     try:
         instruction = pair["instruction"]
@@ -186,6 +207,8 @@ Remember to maintain the same format as the original content (including multiple
         result = parse_modified_output(modified_output)
 
         if result:
+            result["refinement_kind"] = kind
+            result["prior_answer"] = answer
             result["agent"] = f"Refinement Round {round_number + 1}, Goal {goal_number}"
             # Preserve the transformed content information from the original pair
             result["transformed_content"] = pair.get("transformed_content")

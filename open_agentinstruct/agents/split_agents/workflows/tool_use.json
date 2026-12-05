@@ -1,0 +1,5 @@
+{
+  "refinements": {
+    "additional_step": "Add a dependent action or a missing parameter that requires clarification. Keep the available tool descriptions in the task."
+  }
+}
