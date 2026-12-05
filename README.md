@@ -3,7 +3,7 @@
 
 An open-source recreation of the [AgentInstruct](https://arxiv.org/pdf/2407.03502v1) agentic workflow.
 
-`open-agentinstruct` is a project aimed at recreating the AgentInstruct agentic workflow. It supports any LiteLLM model to be used in the agentic synthetic data generation worflow. The AgentInstruct workflow involves three agentic step for synthetic data generation based on "seed" data:
+`open-agentinstruct` uses [OpenRouter chat models](https://openrouter.ai/models) to generate synthetic data from seed data in three steps.
 - **Content Transformation**: Transforms text content using various agent configurations.
 - **Instruction Generation**: Generates instructions based on transformed content.
 - **Instruction Refinement**: Refines generated instructions to enhance complexity and challenge.
@@ -49,12 +49,11 @@ The AgentInstruct paper implements the following tasks which are all implemented
 - Any set of user-provided seed `.pdf`s
 
 ## Features
-- LiteLLM compatible LLMs
+- OpenRouter chat models
 
 ## Security and supported Python versions
 
-Use Python 3.11–3.14. Security hardening uses a reviewed LiteLLM backport and
-patched dependency minimums; reproducible development installs use
+Use Python 3.11–3.14. Reproducible development installs use
 `uv sync --locked --all-extras --group dev`. See [SECURITY.md](SECURITY.md) and
 [the release/security guide](docs/security.md). PyPI publishing requires verified
 trusted-publisher setup and is explicitly blocked until that setup is complete.
@@ -89,19 +88,19 @@ pip install open-agentinstruct
     pip install -e ".[dev]"
     ```
 
-4.  Set up your API keys necessary to use the desired LiteLLM model(s):
-    *   Create a `.env` file in the root directory (or wherever you run the command).
-    *   Add your API key(s) to the `.env` file (the library uses `python-dotenv` to load them):
-        ```dotenv
-        # Example for OpenAI
-        OPENAI_API_KEY=your_openai_api_key
-        # Add other keys as needed (e.g., COHERE_API_KEY, ANTHROPIC_API_KEY)
-        # ...
-        ```
-
 ## Usage
 
-The primary way to use the data generation workflow is through the command-line interface:
+Set `OPENROUTER_API_KEY` in your environment or in a local `.env` file based on
+`.env.example`. [Create an OpenRouter API key](https://openrouter.ai/keys).
+
+```dotenv
+OPENROUTER_API_KEY=your_openrouter_api_key
+```
+
+Pass an OpenRouter model ID with `--model` or set `OAI_MODEL` to make it your
+default. The built-in default is `openai/gpt-4o-mini`. If you previously used a
+local vLLM model or a provider-specific model alias, select an ID from the
+[OpenRouter model catalog](https://openrouter.ai/models).
 
 ```sh
 # Basic usage with a Hugging Face dataset
@@ -111,7 +110,7 @@ open-agentinstruct-generate --dataset-names <hf/datasetname> --task-name <your_t
 open-agentinstruct-generate --dataset-names "crumb/openstax-text" --task-name reading_comprehension --max-chunks 100
 
 # Generate data for all tasks from the specified dataset, processing max 100 chunks, skipping refinement, including content
-open-agentinstruct-generate --dataset-names "crumb/openstax-text:text:train:20000" --model gemini/gemini-2.0-flash --max-chunks 100 --output-dir ./output
+open-agentinstruct-generate --dataset-names "crumb/openstax-text:text:train:20000" --model openrouter/auto --max-chunks 100 --output-dir ./output
 
 # Example: Generate data for all tasks from a PDF directory, including original content
 open-agentinstruct-generate --pdf-dir path/to/your/pdfs --all-tasks --include-content

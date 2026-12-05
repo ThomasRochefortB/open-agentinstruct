@@ -6,6 +6,8 @@ import json
 import os
 import sys  # Added for main_wrapper
 
+import aiohttp
+
 # Use relative imports within the package
 from .agents.instruction_generation import generate_instructions
 from .agents.instruction_refinement import refine_instructions
@@ -15,7 +17,12 @@ from .utils.text_extraction import (
     extract_text_chunks_from_pdf,
 )
 from .utils.agent_utils import load_agent_configs
-from .agents.async_chat import async_chat_completion
+from .agents.async_chat import (
+    DEFAULT_MODEL,
+    async_chat_completion,
+    get_openrouter_api_key,
+    openrouter_model_id,
+)
 
 from dotenv import load_dotenv
 import nest_asyncio
@@ -47,9 +54,9 @@ def setup_parser():
     )
     parser.add_argument(
         "--model",
-        type=str,
-        default=os.getenv("OAI_MODEL", "gpt-4o-mini"),  # Changed default, use env var
-        help="The model identifier to use for LLM completions (e.g., 'openai/gpt-4o-mini', 'gemini/gemini-1.5-flash-latest'). Loaded from OAI_MODEL env var if set.",
+        type=openrouter_model_id,
+        default=os.getenv("OAI_MODEL", DEFAULT_MODEL),
+        help=f"OpenRouter model ID. Defaults to OAI_MODEL or {DEFAULT_MODEL}.",
     )
     parser.add_argument(
         "--dataset-names",
@@ -590,6 +597,11 @@ async def main_async(current_args):
     global args, active_tasks  # Allow modification of global args and task set
     args = current_args
 
+    try:
+        get_openrouter_api_key()
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from None
+
     # Resolve agent config path
     if args.agent_config_path is None:
         args.agent_config_path = get_default_agent_config_path()
@@ -605,9 +617,6 @@ async def main_async(current_args):
     # Check output and cache directories
     Path(args.output_dir).mkdir(parents=True, exist_ok=True)
     Path(args.cache_dir).mkdir(parents=True, exist_ok=True)
-
-    # Create the partial function for chat completion with the specified model
-    async_chat_fn = partial(async_chat_completion, model=args.model)
 
     # --- Signal Handling ---
     loop = asyncio.get_running_loop()
@@ -656,7 +665,7 @@ async def main_async(current_args):
     main_processing_task = None
     try:
         # Wrap the main task processing in a single task to manage cancellation
-        async def run_all_tasks():
+        async def run_all_tasks(async_chat_fn):
             if args.all_tasks:
                 # Discover task names from agent config directory
                 instruction_dir = (
@@ -699,9 +708,13 @@ async def main_async(current_args):
                     print(f"Skipping task {args.task_name} due to shutdown request.")
 
         # Start the main processing task
-        main_processing_task = asyncio.create_task(run_all_tasks())
-        active_tasks.add(main_processing_task)  # Track main task itself
-        await main_processing_task  # Wait for it to complete or be cancelled
+        async with aiohttp.ClientSession() as session:
+            async_chat_fn = partial(
+                async_chat_completion, model=args.model, session=session
+            )
+            main_processing_task = asyncio.create_task(run_all_tasks(async_chat_fn))
+            active_tasks.add(main_processing_task)  # Track main task itself
+            await main_processing_task  # Wait for it to complete or be cancelled
 
     except asyncio.CancelledError:
         print("Main execution task was cancelled.")
